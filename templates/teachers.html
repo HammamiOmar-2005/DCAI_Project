@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- FACULTY REGISTRATION DASHBOARD -->
+<div class="card" style="margin-bottom: 2rem;">
+    <div
+        style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; border-bottom: 2px solid var(--bg); padding-bottom: 1rem;">
+        <div
+            style="width: 40px; height: 40px; background: #eff6ff; color: var(--primary); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-user-plus"></i>
+        </div>
+        <h2 style="margin: 0; font-size: 1.25rem;">Faculty Onboarding & Availability</h2>
+    </div>
+
+    <form action="/add_teacher" method="POST" style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <!-- Top Row: Name and Load -->
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+            <div class="form-group">
+                <label><i class="fas fa-signature"></i> Full Academic Name</label>
+                <input type="text" name="name" placeholder="e.g. Professor John Doe" required style="width: 100%;">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-layer-group"></i> Max Weekly Course Load</label>
+                <input type="number" name="max_load" value="5" min="1" required style="width: 100%;">
+            </div>
+        </div>
+        
+        <!-- Bottom Section: Availability -->
+        <div class="form-group">
+            <label style="margin-bottom: 1rem; display: block; color: var(--primary-dark); font-weight: 700;">
+                <i class="fas fa-calendar-check"></i> Master Availability Grid (90-Minute Blocks)
+            </label>
+            <div class="availability-grid-container">
+                <div class="availability-grid">
+                    <div class="grid-header">Session</div>
+                    <div class="grid-header">Monday</div>
+                    <div class="grid-header">Tuesday</div>
+                    <div class="grid-header">Wednesday</div>
+                    <div class="grid-header">Thursday</div>
+                    <div class="grid-header">Friday</div>
+
+                    {% set slots = ["08:30-10:00", "10:15-11:45", "13:00-14:30", "14:45-16:15"] %}
+                    {% set days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] %}
+                    
+                    {% for slot in slots %}
+                    <div class="grid-time"><strong>{{slot}}</strong></div>
+                    {% for day in days %}
+                    <div class="grid-cell">
+                        <input type="checkbox" name="availability" value="{{day}}|{{slot}}" id="chk-{{day}}-{{slot}}">
+                        <label for="chk-{{day}}-{{slot}}"></label>
+                    </div>
+                    {% endfor %}
+                    {% endfor %}
+                </div>
+            </div>
+            <div style="margin-top: 1.5rem;">
+                <button type="submit" class="btn btn-accent" style="width: 100%; height: 50px; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.02em;">
+                    <i class="fas fa-cloud-upload-alt"></i> Finalize Registration & Sync Profile
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- FACULTY INVENTORY -->
+<div class="card">
+    <div
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 2px solid var(--bg); padding-bottom: 1rem;">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <div
+                style="width: 40px; height: 40px; background: #fdf4ff; color: #701a75; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-address-book"></i>
+            </div>
+            <h2 style="margin: 0; font-size: 1.25rem;">Active Faculty Directory</h2>
+        </div>
+        <span class="badge badge-primary">{{ teachers|length }} Registered</span>
+    </div>
+
+    <div class="table-container" id="faculty-table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 100px;">Internal ID</th>
+                    <th>Professor Details</th>
+                    <th>Institutional Availability</th>
+                    <th style="width: 150px;">Load Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for teacher in teachers %}
+                <tr>
+                    <td><span class="badge"
+                            style="background: #f1f5f9; color: var(--text); border: 1px solid #e2e8f0;">F-{{teacher.teacher_id}}</span>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div
+                                style="width: 36px; height: 36px; background: var(--primary); color: white; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem;">
+                                {{ teacher.name[:2]|upper }}
+                            </div>
+                            <div>
+                                <div style="font-weight: 700; color: var(--primary-dark);">{{teacher.name}}</div>
+                                <div
+                                    style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">
+                                    Academic Faculty</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+                            {% set availability_data = teacher.available_days.split(',') if teacher.available_days else [] %}
+                            {% set day_order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] %}
+                            {% for day in day_order %}
+                                {% set ns = namespace(day_has_slots=false) %}
+                                {% for item in availability_data %}
+                                    {% if item.startswith(day + '|') %}
+                                        {% set ns.day_has_slots = true %}
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if ns.day_has_slots %}
+                                    <div style="display: flex; align-items: start; gap: 0.75rem;">
+                                        <span style="font-size: 0.7rem; font-weight: 800; color: var(--primary); width: 40px; margin-top: 2px;">{{day[:3]}}</span>
+                                        <div style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1;">
+                                            {% for item in availability_data %}
+                                                {% if item.startswith(day + '|') %}
+                                                    <span style="font-size: 0.65rem; background: #eff6ff; padding: 2px 8px; border: 1px solid #dbeafe; border-radius: 3px; color: var(--primary-dark); font-weight: 600;">
+                                                        {{item.split('|')[1]}}
+                                                    </span>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </td>
+                    <td>
+                        {% set load_pct = (teacher.courses|length / teacher.max_load * 100)|int %}
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-size: 0.75rem; font-weight: 700;">{{ teacher.courses|length }}/{{
+                                    teacher.max_load }}</span>
+                                <span style="font-size: 0.65rem; color: var(--text-muted);">{{ load_pct }}%</span>
+                            </div>
+                            <div style="height: 6px; background: #f1f5f9; border-radius: 3px; overflow: hidden;">
+                                <div
+                                    style="height: 100%; width: {{ load_pct if load_pct <= 100 else 100 }}%; background: {{ '#ef4444' if load_pct >= 90 else '#f59e0b' if load_pct >= 70 else 'var(--primary)' }};">
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="padding: 5rem; text-align: center;">
+                        <i class="fas fa-user-slash"
+                            style="font-size: 2.5rem; color: #e2e8f0; margin-bottom: 1rem; display: block;"></i>
+                        <p style="color: var(--text-muted); font-weight: 600;">No faculty members registered in the
+                            system.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .availability-grid-container {
+        width: 100%;
+        overflow-x: auto;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: #fff;
+    }
+
+    .availability-grid {
+        display: grid;
+        grid-template-columns: 140px repeat(5, 1fr);
+        min-width: 700px;
+        gap: 1px;
+        background: var(--border);
+    }
+
+    .grid-header {
+        background: #f8fafc;
+        padding: 0.85rem;
+        text-align: center;
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: var(--primary-dark);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .grid-time {
+        background: #f8fafc;
+        padding: 0.85rem;
+        font-size: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-right: 1px solid var(--border);
+        color: var(--text-muted);
+    }
+
+    .grid-cell {
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s ease;
+    }
+
+    .grid-cell:hover {
+        background: #f0f9ff;
+    }
+
+    .grid-cell input[type="checkbox"] {
+        display: none;
+    }
+
+    .grid-cell label {
+        width: 22px;
+        height: 22px;
+        border: 2px solid #cbd5e1;
+        border-radius: 4px;
+        cursor: pointer;
+        margin: 0;
+        position: relative;
+        transition: all 0.2s;
+    }
+
+    .grid-cell input[type="checkbox"]:checked+label {
+        background: var(--primary);
+        border-color: var(--primary);
+        transform: scale(1.1);
+    }
+
+    .grid-cell input[type="checkbox"]:checked+label::after {
+        content: "\f00c";
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        color: white;
+        font-size: 11px;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    /* CARD VIEW FOR MOBILE */
+    @media (max-width: 992px) {
+
+        #faculty-table-container table,
+        #faculty-table-container thead,
+        #faculty-table-container tbody,
+        #faculty-table-container th,
+        #faculty-table-container td,
+        #faculty-table-container tr {
+            display: block;
+        }
+
+        #faculty-table-container thead tr {
+            position: absolute;
+            top: -9999px;
+            left: -9999px;
+        }
+
+        #faculty-table-container tr {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: #fff;
+        }
+
+        #faculty-table-container td {
+            border: none;
+            padding: 0.75rem 0;
+            position: relative;
+            padding-left: 50%;
+        }
+
+        #faculty-table-container td:before {
+            position: absolute;
+            left: 0;
+            width: 45%;
+            padding-right: 10px;
+            white-space: nowrap;
+            font-weight: 700;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+
+        #faculty-table-container td:nth-of-type(1):before {
+            content: "Internal ID";
+        }
+
+        #faculty-table-container td:nth-of-type(2):before {
+            content: "Professor";
+        }
+
+        #faculty-table-container td:nth-of-type(3):before {
+            content: "Availability";
+        }
+
+        #faculty-table-container td:nth-of-type(4):before {
+            content: "Load Status";
+        }
+
+        #faculty-table-container td {
+            padding-left: 0;
+        }
+
+        #faculty-table-container td:before {
+            position: static;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+    }
+</style>
+{% endblock %}

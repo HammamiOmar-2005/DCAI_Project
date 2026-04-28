@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent University Observatory - MAS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<aside>
+    <div class="logo-container">
+        <img src="{{ url_for('static', filename='img/logo.jpg') }}" alt="Institutional Logo">
+        <h2>Academic Portal</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="/" id="nav-dashboard"><i class="fas fa-th-large"></i> Overview</a>
+        <a href="/teachers" id="nav-teachers"><i class="fas fa-chalkboard-teacher"></i> Faculty Members</a>
+        <a href="/groups" id="nav-groups"><i class="fas fa-user-graduate"></i> Student Cohorts</a>
+        <a href="/classrooms" id="nav-rooms"><i class="fas fa-door-open"></i> Campus Facilities</a>
+        <a href="/courses" id="nav-courses"><i class="fas fa-book"></i> Curriculum</a>
+        <a href="/timetable" id="nav-timetable"><i class="fas fa-calendar-alt"></i> Weekly Schedule</a>
+    </nav>
+    <div style="padding: 1.5rem; margin-top: auto; border-top: 1px solid var(--border);">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div style="width: 32px; height: 32px; background: #f1f5f9; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-user-shield" style="color: var(--primary); font-size: 0.9rem;"></i>
+            </div>
+            <div>
+                <p style="font-size: 0.75rem; font-weight: 700; margin: 0;">ADMINISTRATOR</p>
+                <p style="font-size: 0.7rem; color: var(--text-muted); margin: 0;">MAS System Access</p>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<div class="wrapper">
+    <header>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <i class="fas fa-university" style="color: var(--primary); font-size: 1.25rem;"></i>
+            <h1>Intelligent Timetabling System</h1>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <div style="text-align: right;">
+                <p id="current-date" style="font-size: 0.75rem; color: var(--text-muted); margin: 0; font-weight: 600;"></p>
+                <p style="font-size: 0.7rem; color: var(--primary); margin: 0; font-weight: 700;">Academic Session 2025/26</p>
+            </div>
+            <a href="/generate_timetable" class="btn btn-accent"><i class="fas fa-bolt"></i> Generate Schedule</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- SYSTEM NOTIFICATIONS (FLASH MESSAGES) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div style="margin-bottom: 2rem;">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" style="
+                            padding: 1rem 1.5rem; 
+                            border-radius: 4px; 
+                            display: flex; 
+                            align-items: center; 
+                            gap: 1rem; 
+                            margin-bottom: 0.75rem;
+                            border-left: 4px solid {{ '#ef4444' if category == 'error' else '#10b981' }};
+                            background: {{ '#fef2f2' if category == 'error' else '#f0fdf4' }};
+                            color: {{ '#991b1b' if category == 'error' else '#065f46' }};
+                            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+                            animation: slideDown 0.3s ease-out;
+                        ">
+                            <i class="fas {{ 'fa-circle-exclamation' if category == 'error' else 'fa-circle-check' }}"></i>
+                            <span style="font-size: 0.9rem; font-weight: 600;">{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <style>
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+
+    <footer>
+        <div>
+            <p>&copy; 2026 <strong>University Observatory</strong>. All Rights Reserved.</p>
+        </div>
+        <div style="display: flex; gap: 1.5rem;">
+            <span style="font-size: 0.75rem;"><i class="fas fa-shield-halved"></i> Security Policy</span>
+            <span style="font-size: 0.75rem;"><i class="fas fa-circle-info"></i> System Documentation</span>
+        </div>
+    </footer>
+</div>
+
+<script>
+    // Update date in header
+    const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', dateOptions);
+
+    const path = window.location.pathname;
+    const navMap = {
+        '/': 'nav-dashboard',
+        '/teachers': 'nav-teachers',
+        '/groups': 'nav-groups',
+        '/classrooms': 'nav-rooms',
+        '/courses': 'nav-courses',
+        '/timetable': 'nav-timetable'
+    };
+    if (navMap[path]) {
+        document.getElementById(navMap[path]).classList.add('active');
+    }
+</script>
+
+</body>
+</html>

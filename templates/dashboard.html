@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #eff6ff; color: #1e40af;">
+            <i class="fas fa-chalkboard-teacher"></i>
+        </div>
+        <div class="stat-info">
+            <h4>Total Faculty</h4>
+            <p>{{teachers}}</p>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #fff7ed; color: #9a3412;">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+        <div class="stat-info">
+            <h4>Active Groups</h4>
+            <p>{{groups}}</p>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #f0fdf4; color: #166534;">
+            <i class="fas fa-door-open"></i>
+        </div>
+        <div class="stat-info">
+            <h4>Campus Rooms</h4>
+            <p>{{rooms}}</p>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #faf5ff; color: #6b21a8;">
+            <i class="fas fa-calendar-check"></i>
+        </div>
+        <div class="stat-info">
+            <h4>Scheduled Units</h4>
+            <p>{{schedules}}</p>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <!-- WELCOME / ACTION AREA -->
+    <div class="card">
+        <h2 style="margin-top: 0; color: var(--primary); margin-bottom: 1rem;">Institutional Resource Management</h2>
+        <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem;">
+            This portal provides centralized control over the university's academic scheduling through a Multi-Agent System (MAS). The engine optimizes the distribution of faculty members and groups across campus facilities while ensuring all pedagogical constraints are met.
+        </p>
+        <div style="padding: 1.5rem; background: #f8fafc; border: 1px solid var(--border); border-left: 4px solid var(--primary); position: relative;">
+            <p style="margin: 0; font-weight: 700; color: var(--text);">Schedule Generation Engine</p>
+            <p style="margin: 0.25rem 0 1.25rem 0; font-size: 0.85rem; color: var(--text-muted);">Please verify the integrity of faculty and classroom data before executing the generation sequence.</p>
+            <a href="/generate_timetable" class="btn"><i class="fas fa-play"></i> Initialize MAS Optimization</a>
+        </div>
+    </div>
+
+    <!-- QUICK STATUS -->
+    <div class="card">
+        <h3 style="margin-top: 0; margin-bottom: 1.25rem; font-size: 1.1rem;">Operational Checklist</h3>
+        <ul style="list-style: none; padding: 0; color: var(--text-muted); font-size: 0.85rem;">
+            <li style="margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.75rem;">
+                <i class="fas fa-check" style="color: #10b981;"></i> Update Faculty availability
+            </li>
+            <li style="margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.75rem;">
+                <i class="fas fa-check" style="color: #10b981;"></i> Sync Student Group data
+            </li>
+            <li style="margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.75rem;">
+                <i class="fas fa-check" style="color: #10b981;"></i> Verify Classroom capacities
+            </li>
+            <li style="margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.75rem;">
+                <i class="fas fa-check" style="color: #10b981;"></i> Review Course requirements
+            </li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

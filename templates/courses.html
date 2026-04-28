@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2 style="margin-top: 0; margin-bottom: 1.5rem; font-size: 1.25rem;">Curriculum & Course Allocation</h2>
+    
+    <form action="/add_course" method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.25rem; align-items: end; margin-bottom: 2rem;">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>Academic Module</label>
+            <input type="text" name="course_name" placeholder="e.g. Advanced Mathematics" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>Primary Instructor</label>
+            <select name="teacher_id">
+                {% for t in teachers %}
+                <option value="{{t.teacher_id}}">{{t.name}}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>Assigned Cohort</label>
+            <select name="group_id">
+                {% for g in groups %}
+                <option value="{{g.group_id}}">{{g.program}} - Year {{g.year}}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>Logistical Category</label>
+            <input type="text" name="required_room_type" placeholder="e.g. Standard Classroom">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <button type="submit" class="btn" style="width: 100%;">Create Assignment</button>
+        </div>
+    </form>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ref. Code</th>
+                    <th>Module Title</th>
+                    <th>Lead Instructor</th>
+                    <th>Registered Cohort</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in courses %}
+                <tr>
+                    <td><span class="badge badge-primary">MOD-{{c.course_id}}</span></td>
+                    <td style="font-weight: 600;">{{c.course_name}}</td>
+                    <td>{{c.teacher.name}}</td>
+                    <td>
+                        <span style="display: inline-block; background: #f8fafc; padding: 4px 8px; border: 1px solid #e2e8f0; border-radius: 2px; font-size: 0.85rem;">
+                            {{c.group.program}} <span style="color: var(--text-muted);">(Y{{c.group.year}})</span>
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

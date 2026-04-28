@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+
+{% block page_title %}Weekly Timetable{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 2px solid var(--primary); padding-bottom: 1rem;">
+        <h2 style="margin: 0; font-size: 1.5rem;">Official Academic Schedule</h2>
+        <div style="display: flex; gap: 0.75rem;">
+            <button class="btn" id="toggle-view" style="background: #f1f5f9; color: var(--text); border-color: #cbd5e1;"><i class="fas fa-table-cells"></i> Switch to Grid View</button>
+            <button class="btn" onclick="window.print()" style="background: #f1f5f9; color: var(--text); border-color: #cbd5e1;"><i class="fas fa-print"></i> Print Official Copy</button>
+            <a href="/generate_timetable" class="btn btn-accent"><i class="fas fa-sync"></i> Re-generate</a>
+        </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div style="display: flex; gap: 1.5rem; background: #f8fafc; padding: 1.25rem; border: 1px solid var(--border); margin-bottom: 2rem; border-radius: 4px; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1;">
+            <label style="margin: 0; white-space: nowrap;"><i class="fas fa-filter" style="color: var(--primary);"></i> View For:</label>
+            <select id="filter-teacher" style="flex: 1;">
+                <option value="all">-- All Faculty Members --</option>
+                {% for t in teachers %}
+                <option value="{{t.name}}">{{t.name}}</option>
+                {% endfor %}
+            </select>
+            <select id="filter-group" style="flex: 1;">
+                <option value="all">-- All Student Cohorts --</option>
+                {% for g in groups %}
+                <option value="{{g.program}} (Y{{g.year}})">{{g.program}} - Year {{g.year}}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="btn" id="clear-filters" style="background: white; color: var(--text-muted); border-color: #cbd5e1; padding: 0.5rem 1rem;"><i class="fas fa-times"></i> Clear</button>
+    </div>
+
+    <!-- LIST VIEW -->
+    <div id="list-view" class="table-container" style="border: none;">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 150px;">Temporal Slot</th>
+                    <th>Course / Module</th>
+                    <th>Lead Instructor</th>
+                    <th>Enrollment Cohort</th>
+                    <th>Campus Facility</th>
+                </tr>
+            </thead>
+            <tbody id="list-body">
+                {% for s in schedules %}
+                <tr class="schedule-row" data-teacher="{{s.course.teacher.name}}" data-group="{{s.course.group.program}} (Y{{s.course.group.year}})">
+                    <td style="vertical-align: top;">
+                        <div style="font-weight: 700; color: var(--primary-dark);">{{s.day}}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">{{s.time_slot}}</div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 700;">{{s.course.course_name}}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Academic Session</div>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-user-tie" style="color: #cbd5e1;"></i>
+                            <span>{{s.course.teacher.name}}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 600;">{{s.course.group.program}}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Level Y{{s.course.group.year}}</div>
+                    </td>
+                    <td>
+                        <span style="display: inline-block; padding: 4px 10px; border: 1px solid var(--primary); color: var(--primary); font-weight: 700; font-size: 0.85rem; border-radius: 2px;">
+                            {{s.room.name}}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="padding: 10rem 2rem; text-align: center;">
+                        <div style="max-width: 500px; margin: 0 auto;">
+                            <i class="fas fa-calendar-minus" style="font-size: 3rem; color: #cbd5e1; margin-bottom: 1.5rem;"></i>
+                            <h3 style="margin-bottom: 0.5rem;">Schedule Not Found</h3>
+                            <p style="color: var(--text-muted); margin-bottom: 2rem;">The Master Academic Schedule has not been populated. Please initialize the generation sequence.</p>
+                            <a href="/generate_timetable" class="btn btn-accent">Initialize System</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- GRID VIEW (Visualization) -->
+    <div id="grid-view" class="table-container" style="border: none; display: none;">
+        <div style="background: #f8fafc; padding: 1.5rem; border: 1px solid var(--border); margin-bottom: 1rem;">
+            <p style="margin: 0; font-size: 0.8rem; font-weight: 700; color: var(--primary); text-transform: uppercase;">Visualization Mode</p>
+            <p id="grid-context" style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">Weekly Institutional Layout (Conflict Awareness Enabled)</p>
+        </div>
+        <table style="border: 1px solid var(--border); table-layout: fixed;">
+            <thead>
+                <tr>
+                    <th style="width: 100px; background: #f1f5f9;">Time Slot</th>
+                    <th>Monday</th>
+                    <th>Tuesday</th>
+                    <th>Wednesday</th>
+                    <th>Thursday</th>
+                    <th>Friday</th>
+                </tr>
+            </thead>
+            <tbody id="grid-body">
+                <!-- Generated via JS -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .grid-cell {
+        height: 110px;
+        padding: 0.5rem !important;
+        vertical-align: top;
+        font-size: 0.75rem;
+    }
+    .grid-item {
+        background: #f0f9ff;
+        border-left: 3px solid var(--primary);
+        padding: 0.4rem;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .grid-item-title { font-weight: 700; color: var(--primary-dark); font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .grid-item-info { font-size: 0.65rem; color: var(--text-muted); }
+</style>
+
+<script>
+    const allSchedules = [
+        {% for s in schedules %}
+        {
+            day: "{{s.day}}",
+            time_slot: "{{s.time_slot}}",
+            course: "{{s.course.course_name}}",
+            teacher: "{{s.course.teacher.name}}",
+            group: "{{s.course.group.program}} (Y{{s.course.group.year}})",
+            room: "{{s.room.name}}"
+        },
+        {% endfor %}
+    ];
+
+    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+    const slots = ["08:30-10:00", "10:15-11:45", "13:00-14:30", "14:45-16:15"];
+
+    const teacherFilter = document.getElementById('filter-teacher');
+    const groupFilter = document.getElementById('filter-group');
+    const clearBtn = document.getElementById('clear-filters');
+
+    function applyFilters() {
+        const selectedTeacher = teacherFilter.value;
+        const selectedGroup = groupFilter.value;
+
+        // Update List View
+        const rows = document.querySelectorAll('.schedule-row');
+        rows.forEach(row => {
+            const tMatch = selectedTeacher === 'all' || row.dataset.teacher === selectedTeacher;
+            const gMatch = selectedGroup === 'all' || row.dataset.group === selectedGroup;
+            row.style.display = (tMatch && gMatch) ? 'table-row' : 'none';
+        });
+
+        // Update Grid Context Text
+        const ctx = document.getElementById('grid-context');
+        if (selectedTeacher !== 'all') ctx.innerText = `Official Schedule for: ${selectedTeacher}`;
+        else if (selectedGroup !== 'all') ctx.innerText = `Official Schedule for: ${selectedGroup}`;
+        else ctx.innerText = `Weekly Institutional Layout (Conflict Awareness Enabled)`;
+
+        buildGrid();
+    }
+
+    function buildGrid() {
+        const body = document.getElementById('grid-body');
+        body.innerHTML = '';
+
+        const selectedTeacher = teacherFilter.value;
+        const selectedGroup = groupFilter.value;
+
+        // NEW: Only show data if a specific filter is selected
+        if (selectedTeacher === 'all' && selectedGroup === 'all') {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td colspan="6" style="padding: 5rem; text-align: center; color: var(--text-muted);">
+                    <i class="fas fa-hand-pointer" style="font-size: 2rem; margin-bottom: 1rem; display: block; color: #e2e8f0;"></i>
+                    <p style="font-weight: 600; margin: 0;">Selection Required</p>
+                    <p style="font-size: 0.8rem; margin-top: 0.5rem;">Please select a specific Faculty Member or Student Cohort above to visualize the weekly schedule.</p>
+                </td>
+            `;
+            body.appendChild(tr);
+            return;
+        }
+
+        slots.forEach((slot, index) => {
+            // Add Lunch Break row after the second slot (11:45)
+            if (index === 2) {
+                const lunchRow = document.createElement('tr');
+                lunchRow.innerHTML = `
+                    <td style="background: #f8fafc; text-align: center; font-size: 0.7rem;"><strong>11:45-13:00</strong></td>
+                    <td colspan="5" style="text-align: center; background: #fffcf0; color: #92400e; font-weight: 700; letter-spacing: 0.1em; font-size: 0.75rem; border: 1px dashed #f59e0b;">
+                        <i class="fas fa-utensils"></i> INSTITUTIONAL LUNCH BREAK
+                    </td>
+                `;
+                body.appendChild(lunchRow);
+            }
+
+            const tr = document.createElement('tr');
+            const th = document.createElement('td');
+            th.innerHTML = `<strong>${slot}</strong>`;
+            th.style.background = '#f8fafc';
+            th.style.textAlign = 'center';
+            th.style.fontSize = '0.75rem';
+            tr.appendChild(th);
+
+            days.forEach(day => {
+                const td = document.createElement('td');
+                td.className = 'grid-cell';
+                
+                const matches = allSchedules.filter(s => {
+                    const dMatch = s.day === day && s.time_slot === slot;
+                    const tMatch = selectedTeacher === 'all' || s.teacher === selectedTeacher;
+                    const gMatch = selectedGroup === 'all' || s.group === selectedGroup;
+                    return dMatch && tMatch && gMatch;
+                });
+
+                matches.forEach(m => {
+                    const div = document.createElement('div');
+                    div.className = 'grid-item';
+                    
+                    // Conditionally show Group only when viewing a specific Teacher
+                    const groupInfo = selectedTeacher !== 'all' 
+                        ? `<div class="grid-item-info"><i class="fas fa-users"></i> ${m.group}</div>` 
+                        : '';
+                    
+                    // Conditionally show Teacher only when NOT viewing a specific Teacher
+                    const teacherInfo = selectedTeacher === 'all'
+                        ? `<div class="grid-item-info"><i class="fas fa-user-tie"></i> ${m.teacher}</div>`
+                        : '';
+
+                    div.innerHTML = `
+                        <div class="grid-item-title">${m.course}</div>
+                        ${groupInfo}
+                        ${teacherInfo}
+                        <div class="grid-item-info"><i class="fas fa-location-dot"></i> ${m.room}</div>
+                    `;
+                    td.appendChild(div);
+                });
+                tr.appendChild(td);
+            });
+            body.appendChild(tr);
+        });
+    }
+
+    teacherFilter.addEventListener('change', applyFilters);
+    groupFilter.addEventListener('change', applyFilters);
+    clearBtn.addEventListener('click', () => {
+        teacherFilter.value = 'all';
+        groupFilter.value = 'all';
+        applyFilters();
+    });
+
+    const toggleBtn = document.getElementById('toggle-view');
+    const listView = document.getElementById('list-view');
+    const gridView = document.getElementById('grid-view');
+
+    toggleBtn.addEventListener('click', () => {
+        if (listView.style.display === 'none') {
+            listView.style.display = 'block';
+            gridView.style.display = 'none';
+            toggleBtn.innerHTML = '<i class="fas fa-table-cells"></i> Switch to Grid View';
+        } else {
+            listView.style.display = 'none';
+            gridView.style.display = 'block';
+            toggleBtn.innerHTML = '<i class="fas fa-list"></i> Switch to List View';
+            buildGrid();
+        }
+    });
+
+    buildGrid();
+</script>
+
+<style media="print">
+    aside, header .btn, footer, #toggle-view { display: none !important; }
+    .wrapper { margin-left: 0 !important; width: 100% !important; }
+    .card { border: none !important; box-shadow: none !important; }
+    table th { background: #eee !important; color: #000 !important; }
+    #grid-view { display: block !important; }
+    #list-view { display: none !important; }
+    .grid-cell { height: 100px !important; }
+    .grid-item { border: 1px solid #ccc !important; }
+</style>
+{% endblock %}

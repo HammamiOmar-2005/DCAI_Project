@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2 style="margin-top: 0; margin-bottom: 1.5rem; font-size: 1.25rem;">Facility Inventory Management</h2>
+    
+    <form action="/add_classroom" method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; align-items: end; margin-bottom: 2rem;">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>Designation</label>
+            <input type="text" name="name" placeholder="e.g. Lecture Hall 1" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>Maximum Capacity</label>
+            <input type="number" name="capacity" placeholder="e.g. 150" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>Specialized Equipment</label>
+            <input type="text" name="equipment" placeholder="e.g. Video Conferencing">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <button type="submit" class="btn" style="width: 100%;">Add Facility Record</button>
+        </div>
+    </form>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ref. ID</th>
+                    <th>Name / Room #</th>
+                    <th>Seat Count</th>
+                    <th>Resource Log</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for room in classrooms %}
+                <tr>
+                    <td><span class="badge badge-primary">ID-{{room.room_id}}</span></td>
+                    <td style="font-weight: 600;">{{room.name}}</td>
+                    <td>{{room.capacity}} Seats</td>
+                    <td style="color: var(--text-muted); font-size: 0.85rem;">{{room.equipment or 'Standard Furniture Only'}}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
